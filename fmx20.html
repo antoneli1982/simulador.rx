@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="20261224210951">
+<meta name="versao" content="20261224223800">
 <title>Empilhadeira STILL FM-X 20</title>
 <meta name="claude:search" content="Simulação 3D interativa da empilhadeira retrátil STILL FM-X 20 de 2 toneladas, com porta-pallet, teste de piso, piso danificado, tombamento, riscos gerais e mapa de danos.">
 <meta name="description" content="Empilhadeira retrátil em 3D, com teste de piso, tombamento, riscos e onde ficam os danos. Abra e mexa.">
@@ -60,6 +60,12 @@ details{font-size:14px;color:var(--sub);border-top:1px solid var(--linha);paddin
 .cartao[data-n="0"],[data-g="0"]{--n:light-dark(#1b7f4d,#35b777);--t:light-dark(#fff,#08170f)}.cartao[data-n="1"],[data-g="1"]{--n:light-dark(#e0a100,#f2bd3a);--t:#1c1400}.cartao[data-n="2"],[data-g="p"]{--n:light-dark(#d9540b,#fb8a3c);--t:light-dark(#fff,#1f0d00)}.cartao[data-n="3"],[data-g="2"]{--n:light-dark(#c0271b,#ff6b5e);--t:light-dark(#fff,#240504)}
 .ct{display:flex;align-items:center;justify-content:space-between;gap:10px}.ct h3{margin:0;font-size:16px;line-height:1.2}.ct b{flex:none;padding:4px 10px;border-radius:6px;background:var(--n);color:var(--t);font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}
 .cartao.leve{border-width:1px;border-color:var(--linha);padding:10px 14px 12px;gap:8px}.cartao.leve .opcoes button{flex:1 1 auto}
+.cartao.ini{border-width:2px;border-color:var(--cor);padding:13px 14px 14px;gap:10px}
+.vai{display:grid;gap:7px;width:100%;height:auto;padding:11px 12px;text-align:left;line-height:1.35;font-size:14px;font-weight:400;background:var(--painel);border:1px solid var(--linha);border-radius:9px;color:var(--ink);cursor:pointer}.vai:hover{border-color:var(--cor)}.vai strong{font-size:15px}.vai .diz{color:var(--sub);font-size:13.5px}.vai em{font-style:normal;font-weight:600;color:var(--cor)}.vai em::after{content:" →"}
+.faixa{position:relative;display:block;height:12px;border-radius:6px}.faixa u{position:absolute;top:-3px;width:3px;height:18px;margin-left:-1px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1.5px var(--painel)}.eixo{display:flex;justify-content:space-between;margin-top:-3px;font-size:12px;color:var(--sub)}
+.soma{display:flex;gap:6px}.soma span{padding:2px 8px;border-radius:6px;background:var(--n);color:var(--t);font-weight:600;font-size:13px}
+#painel:has(.ini:not([hidden]))>:is(header,#abas){order:-2}#painel:has(.ini:not([hidden]))>#cartoes{order:-1}
+.ps{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13.5px}.ps span{display:flex;align-items:center;gap:7px}.ps span::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--n)}
 .cartao .nota{margin:0;font-size:13.5px;line-height:1.4;color:var(--sub)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--sub)}.leg li{display:flex;align-items:center;gap:5px}.leg li::before,.pecas button::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--n)}
 .cartao .opcoes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -278,9 +284,20 @@ const LICAO = {
   sobre: "Até 2.000 kg e 13 m. Versão W, de patolas largas, para pallet PBR.",
   guarda: ["bat"],
   cartoes: [
+    // Abertura: resumo do risco de piso, com os mesmos cálculos das abas Teste de piso e Piso danificado
+    { id: "ini", quando: p => p.ini, titulo: "Risco no piso",
+      monta: (d, ir) => { d.classList.add("ini"); const f = (i, h) => { const b = document.createElement("button"); b.type = "button"; b.className = "vai"; b.innerHTML = h; b.onclick = () => ir(i); d.append(b); return b; };
+        f(8, '<strong>Piso inclinado de lado</strong><i class="faixa"><u></u></i><span class="eixo"><span>plano</span><span>15%</span></span><span class="diz"></span><em>Testar a inclinação</em>');
+        f(9, '<strong>Danos ao passar no buraco</strong><span class="diz soma"></span><span class="ps"></span><em>Ver cada dano</em>'); },
+      vivo: (d, p, cor) => { const [a, b] = d.querySelectorAll(".vai"), l = estab(p.carga, 10, 0).limLado * 100, N = 24;
+        a.querySelector(".faixa").style.background = "linear-gradient(90deg," + Array.from({ length: N + 1 }, (_, i) => cor(estab(p.carga, 10, 0, 0, .15 * i / N).uso) + " " + (100 * i / N).toFixed(1) + "%").join(",") + ")"; const u = a.querySelector("u"); u.hidden = l >= 15; u.style.left = Math.max(0, l / 15 * 100) + "%";
+        a.querySelector(".diz").textContent = (p.carga ? "Com " + kg(p.carga) + " a 10 m de altura" : "Sem carga, com o garfo a 10 m") + ", tomba a partir de " + pct(l / 100) + ".";
+        const es = estragos({ ...PADR(), dano: 1, carga: p.carga, alt: ANDA, bat: p.bat }), q = g => es.filter(x => x.grau === g).length, n = (v, s, m) => v + " " + (v === 1 ? s : m);
+        b.querySelector(".ps").replaceChildren(...es.map((x, i) => { const s = document.createElement("span"); s.dataset.g = x.grau; s.textContent = PECAS[i]; s.title = SELOS[x.grau]; return s; }));
+        b.querySelector(".diz").innerHTML = '<span data-g="2">' + n(q(2), "provável", "prováveis") + '</span><span data-g="1">' + n(q(1), "possível", "possíveis") + "</span>"; } },
     { id: "piso", quando: p => p.piso, titulo: "Inclinação do piso", legenda: ["Seguro", "Atenção", "Perigo", "Tomba"], selo: e => e.est ? [["Seguro", "Atenção", "Perigo", "Roda no ar", "Tomba"][e.est.cai ? 4 : nivel(e.est.uso)], Math.min(3, nivel(e.est.uso))] : ["", 0],
       nota: (e, p) => { const f = v => v > .005 ? "a partir de " + pct(v) : "até no plano"; return e.est ? (p.carga ? "Com " + kg(p.carga) + " a " : "Sem carga, garfo a ") + altTxt(p.alt) + ", ela tomba de lado " + f(e.est.limLado) + " e para a frente " + f(e.est.limFrente) + "." : ""; } },
-    { id: "bat", quando: p => p.bt || p.dano || p.mapa && p.dn === TODOS - 1, titulo: "Bateria", nota: (e, p) => p.dano && p.pt !== 1 ? "" : p.bat ? "Pesa os mesmos 940 kg, então o risco de tombar não muda. Caixa de aço fechada, sem ácido e sem água para completar." : "940 kg. Tem ácido dentro, e a água precisa ser completada." },
+    { id: "bat", quando: p => p.ini || p.bt || p.dano || p.mapa && p.dn === TODOS - 1, titulo: "Bateria", nota: (e, p) => p.dano && p.pt !== 1 ? "" : p.bat ? "Pesa os mesmos 940 kg, então o risco de tombar não muda. Caixa de aço fechada, sem ácido e sem água para completar." : "940 kg. Tem ácido dentro, e a água precisa ser completada." },
     { id: "dano", quando: p => p.dano, titulo: "Danos da passada", legenda: SELOS, selo: e => { if (!e.estr) return ["", 0]; const a = e.estr.filter(x => x.grau === 2).length, b = e.estr.filter(x => x.grau === 1).length; return e.pior.cai ? ["Tomba", 3] : a ? [a + (a > 1 ? " prováveis" : " provável"), 3] : b ? [b + (b > 1 ? " possíveis" : " possível"), 1] : ["Sem sinal", 0]; },
       nota: (e, p) => p.pt < 0 ? "Toque numa peça para ver de perto." : "" },
   ],
@@ -400,7 +417,7 @@ const LICAO = {
     "Distâncias de freada usam atrito estimado: 0,15 no seco e 0,05 no molhado. Forma da carroceria e posição de peças internas foram feitas a partir das fotos.",
   ],
   passos: [
-    { aba: "Visão geral", titulo: "O mastro anda para a frente e volta", texto: "É uma empilhadeira retrátil. Ela busca o pallet com o mastro avançado e anda com ele recolhido e o pallet PBR a 15 cm do chão, entre as patolas. Assim o peso fica baixo, dentro das rodas, e ela trabalha em corredor de menos de 3 metros.", rotulos: ["quinze", "mastro", "patola", "cabine"], p: { vel: 3, carga: 1000 }, camera: { giro: 34, altura: 11, enquadrar: ["areaBaixa"] } },
+    { aba: "Visão geral", titulo: "O mastro anda para a frente e volta", texto: "É uma empilhadeira retrátil. Ela busca o pallet com o mastro avançado e anda com ele recolhido e o pallet PBR a 15 cm do chão, entre as patolas. Assim o peso fica baixo, dentro das rodas, e ela trabalha em corredor de menos de 3 metros.", rotulos: ["quinze", "mastro", "patola", "cabine"], p: { vel: 3, carga: 1000, ini: 1 }, camera: { giro: 34, altura: 11, enquadrar: ["areaBaixa"] } },
     { aba: "Bateria", titulo: "A bateria fica entre o mastro e o operador", texto: "São 48 volts e 940 kg, um quarto do peso da máquina. Ela alimenta a tração e a bomba do mastro, e ainda ajuda a segurar a carga.", foco: ["bateria"], realce: { bateria: "#2f7de1" }, rotulos: ["bateria"], p: { raio: 1, vel: 3, carga: 0, bt: 1 }, camera: { giro: 26, altura: 15, enquadrar: ["areaCorpo"], zoom: .92 }, chave: p => p.bat,
       vivo: p => p.bat ? { titulo: "A de lítio pesa igual e vem fechada", texto: "São os mesmos 48 volts e 940 kg, e o peso continua ajudando a segurar a carga. As células ficam numa caixa de aço fechada, sem ácido. Uma eletrônica vigia tudo e desliga a bateria se algo sai do normal. Dá para carregar nas pausas." } : {} },
     { aba: "Tração", titulo: "Uma roda só traciona, vira e freia", texto: "Ela fica atrás, embaixo do operador, com um motor de 6,5 kW em cima. As duas rodas da frente só carregam peso. Por isso água ou óleo embaixo da roda de trás tira o controle da máquina inteira.", foco: ["tracao", "rodas", "bateria"], realce: { tracao: "#e8703a", bateria: "#2f7de1" }, rotulos: ["motor", "carga1"], p: { raio: 1, vel: 7, carga: 0 }, camera: { giro: 40, altura: 26, enquadrar: ["areaCorpo"], zoom: .92 } },
@@ -637,7 +654,7 @@ const ciclo=L.ciclo||null;
 const escuro=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
 $('#som').hidden=!L.som;$('h1').textContent=L.titulo;$('#sobre').textContent=L.sobre||'';$('#dica').textContent=L.cena?'Arraste para girar, role para aproximar':'';
 L.passos.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.aba;b.onclick=()=>ir(i);$('#abas').append(b)});
-const cartoes={};(L.cartoes||[]).forEach(c=>{const d=document.createElement('div'),t=document.createElement('div'),h=document.createElement('h3'),s=document.createElement('b'),n=document.createElement('p');d.className='cartao';t.className='ct';n.className='nota';h.textContent=c.titulo;t.append(h,s);d.append(t);if(c.legenda){const u=document.createElement('ul');u.className='leg';c.legenda.forEach((x,i)=>{const l=document.createElement('li');l.textContent=x;l.dataset.g=c.legenda.length>3?['0','1','p','2'][i]:i;u.append(l)});d.append(u)}d.append(n);s.hidden=!c.selo;$('#cartoes').append(d);if(!c.selo)d.classList.add('leve');cartoes[c.id]={c,d,s,n}});
+const cartoes={};(L.cartoes||[]).forEach(c=>{const d=document.createElement('div'),t=document.createElement('div'),h=document.createElement('h3'),s=document.createElement('b'),n=document.createElement('p');d.className='cartao';t.className='ct';n.className='nota';h.textContent=c.titulo;t.append(h,s);d.append(t);if(c.legenda){const u=document.createElement('ul');u.className='leg';c.legenda.forEach((x,i)=>{const l=document.createElement('li');l.textContent=x;l.dataset.g=c.legenda.length>3?['0','1','p','2'][i]:i;u.append(l)});d.append(u)}d.append(n);s.hidden=!c.selo;$('#cartoes').append(d);if(!c.selo)d.classList.add('leve');c.monta?.(d,i=>{const q=p.carga;ir(i);p.carga=q});cartoes[c.id]={c,d,s,n}});
 const lugar=(c,el)=>c.cartao?cartoes[c.cartao].n.before(el):$('#controles').append(el);
 // Escala do seguro ao perigo: cada ponto da régua recebe a cor do risco naquela posição
 const TONS=[[0,[31,157,99]],[.45,[226,190,40]],[.75,[236,122,28]],[1,[205,36,28]]],tom=u=>{if(!(u<1))return'rgb(168,20,16)';const i=TONS.findIndex(t=>u<t[0]),[a,x]=TONS[i-1],[b,y]=TONS[i],k=(u-a)/(b-a);return`rgb(${x.map((v,n)=>Math.round(v+(y[n]-v)*k))})`};
@@ -690,7 +707,7 @@ const estado=()=>L.modelo?L.modelo(p,fase):{};
 function andar(dt){const s=L.passos[passo];
  if(!parado){const r=(L.ritmo?L.ritmo(p):1)*dt;if(s.trecho){if(espera>0){espera-=dt;if(espera<=0)fase=s.trecho[0]}else{fase+=r;if(fase>=s.trecho[1]){fase=s.trecho[1]-1e-3;espera=.8}}}else{fase+=r;if(ciclo)fase%=ciclo.total}}
  if(s.chave)trocar(s);const e=estado();
- for(const id in cartoes){const {c,d,s,n}=cartoes[id],v=!!c.quando(p);if(d.hidden===v)d.hidden=!v;if(!v)continue;const q=c.selo?.(e,p),t=c.nota?.(e,p)||'';if(q){if(s.textContent!==q[0])s.textContent=q[0];if(d.dataset.n!==''+q[1])d.dataset.n=q[1]}if(n.textContent!==t)n.textContent=t;n.hidden=!t}
+ for(const id in cartoes){const {c,d,s,n}=cartoes[id],v=!!c.quando(p);if(d.hidden===v)d.hidden=!v;if(!v)continue;if(c.vivo){const h=p.carga+'|'+p.bat;if(d.h!==h){d.h=h;c.vivo(d,p,tom)}}const q=c.selo?.(e,p),t=c.nota?.(e,p)||'';if(q){if(s.textContent!==q[0])s.textContent=q[0];if(d.dataset.n!==''+q[1])d.dataset.n=q[1]}if(n.textContent!==t)n.textContent=t;n.hidden=!t}
  const md=L.medidor?.(e,p),mE=$('#medidor');if(mE.hidden!==!md)mE.hidden=!md;if(md){const v=Math.round(md.v*100);mE.className=v>=75?'alto':v>=45?'medio':'';mE.children[0].textContent=md.nome;mE.querySelector('em').textContent=v+'%';mE.querySelector('u').textContent=md.t;mE.querySelector('s').style.width=v+'%'}
  for(const c of L.controles||[]){const f=campos[c.id];if(f.bs){for(const[b,v]of f.bs){b.setAttribute('aria-pressed',p[c.id]===v);if(c.some)b.hidden=!!c.some(v,p);const g=c.grau?.(v,e);if(g){if(!b.querySelector('small'))b.append(document.createElement('small'));if(b.dataset.g!==''+g[0]){b.dataset.g=g[0];b.lastChild.textContent=g[1]}}}continue}if(c.escala&&p.piso)colorir(c,f);if(document.activeElement!==f.i||+f.i.value!==p[c.id])f.i.value=p[c.id];f.o.textContent=(c.mostrar?c.mostrar(p[c.id]):p[c.id].toLocaleString('pt-BR'))+(c.unidade||'')}
  if(ciclo){campos._fase.i.value=fase;campos._fase.o.textContent=ciclo.mostrar?ciclo.mostrar(fase):Math.round(fase)+(ciclo.unidade||'')}
