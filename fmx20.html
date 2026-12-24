@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="versao" content="20261224195248">
 <title>Empilhadeira STILL FM-X 20</title>
 <meta name="claude:search" content="Simulação 3D interativa da empilhadeira retrátil STILL FM-X 20 de 2 toneladas, com porta-pallet, teste de piso, piso danificado, tombamento, riscos gerais e mapa de danos.">
 <meta name="description" content="Empilhadeira retrátil em 3D, com teste de piso, tombamento, riscos e onde ficam os danos. Abra e mexa.">
@@ -769,8 +770,15 @@ function motor2d(){const g=tela.getContext('2d');let foco=null;tela.style.touchA
 
 try{motor=L.cena?await motor3d():motor2d();$('#carga').remove();ir(+(location.hash.match(/^#passo-(\d+)$/)?.[1]||1)-1);pausar(parado);
 let ult=performance.now();const volta=n=>{const dt=lim((n-ult)/1000,0,.1);ult=n;const m=medir();if(m[0]&&m[1]&&(m[0]!==tam[0]||m[1]!==tam[1])){tam=m;motor.tamanho(...m)}if(tam[0])motor.quadro(andar(dt),dt);requestAnimationFrame(volta)};requestAnimationFrame(volta);
-window.__licao={pronta:true,erros,ir,volume:()=>{if(!ouvido)return 0;const q=new Float32Array(2048);ouvido.getFloatTimeDomainData(q);return Math.sqrt(q.reduce((a,b)=>a+b*b,0)/2048)},passos:L.passos,licao:L,partes:motor.partes(),rotulos:motor.rotulos(),pausar,fase:v=>{fase=v},ajustar:x=>Object.assign(p,x),testes:()=>(L.testes||[]).map(t=>{try{return[t.nome,!!t.ok()]}catch(e){return[t.nome+' ('+e.message+')',false]}})};
+window.__licao={pronta:true,erros,ir,passo:()=>passo,volume:()=>{if(!ouvido)return 0;const q=new Float32Array(2048);ouvido.getFloatTimeDomainData(q);return Math.sqrt(q.reduce((a,b)=>a+b*b,0)/2048)},passos:L.passos,licao:L,partes:motor.partes(),rotulos:motor.rotulos(),pausar,fase:v=>{fase=v},ajustar:x=>Object.assign(p,x),testes:()=>(L.testes||[]).map(t=>{try{return[t.nome,!!t.ok()]}catch(e){return[t.nome+' ('+e.message+')',false]}})};
 }catch(e){erros.push(e.message);window.__licao={pronta:true,erros,falhou:true};const c=$('#carga');if(c)c.textContent='O modelo não abriu neste navegador. A explicação ao lado continua valendo.';ir(0);console.error(e)}
+</script>
+<script>
+// Confere se esta cópia é a última publicada; se for antiga, recarrega uma vez e fica no mesmo passo
+(()=>{if(!/^https?:$/.test(location.protocol))return;const minha=+document.querySelector('meta[name=versao]').content;let vez=0;
+const conferir=async()=>{if(document.hidden||Date.now()-vez<3e4)return;vez=Date.now();try{const r=await fetch(location.pathname+location.search,{cache:'no-cache'});if(!r.ok)return;const v=+((await r.text()).match(/<meta name="versao" content="(\d+)">/)||[])[1];
+if(!(v>minha)||sessionStorage.getItem('versao')===''+v)return;sessionStorage.setItem('versao',v);const n=window.__licao?.passo?.();if(n!=null)history.replaceState(null,'','#passo-'+(n+1));location.reload()}catch{}};
+conferir();addEventListener('pageshow',conferir);document.addEventListener('visibilitychange',conferir)})();
 </script>
 </body>
 </html>
